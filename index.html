@@ -95,7 +95,11 @@ const CONFIG = {
   hints: ["", "Ơ kìa?", "Nút đó sợ lạnh nên chạy hoài", "Có vẻ chỉ còn một lựa chọn", "Nút đỏ đang lớn dần đấy"],
   okTitle: "Yayyy! Merry Christmas!",
   okText: "Biết ngay mà. Hẹn gặp bạn đêm 24 nhé, nhớ mặc ấm!",
-  showNote: false  // đổi thành false để ẩn dòng "Nội dung mẫu" ở cuối trang
+  showNote: false, // đổi thành false để ẩn dòng "Nội dung mẫu" ở cuối trang
+  // Kênh nhận thông báo qua app ntfy (đăng ký đúng tên này trong app). Để "" nếu không cần.
+  notifyTopic: "noel-hau-0a0507a4",
+  notifyTitle: "Ngân đồng ý rồi!",
+  notifyMessage: "Ngân vừa bấm \"Đi chứ!\" trên thư mời Noel"
 };
 /* ============================================================== */
 
@@ -179,7 +183,26 @@ yes.addEventListener('click', () => {
   no.style.display = 'none';
   if (ph) ph.remove();
   if (!reduce) confetti();
+  notify();
 });
+
+/* gửi thông báo về điện thoại người mời (qua ntfy.sh) */
+let sent = false;
+function notify() {
+  if (sent || !CONFIG.notifyTopic) return;
+  sent = true;
+  const extra = tries ? ` (sau ${tries} lần cố bấm "Không")` : '';
+  fetch('https://ntfy.sh/', {
+    method: 'POST',
+    body: JSON.stringify({
+      topic: CONFIG.notifyTopic,
+      title: CONFIG.notifyTitle,
+      message: CONFIG.notifyMessage + extra,
+      tags: ['christmas_tree', 'tada'],
+      priority: 5
+    })
+  }).catch(() => {});
+}
 
 /* tuyết rơi */
 const sc = $('snow'), sx = sc.getContext('2d');
