@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thư mời</title>
+<meta name="claude:search" content="Thư mời đi chơi Giáng sinh vui nhộn với hai nút trả lời trên nền xanh thông có tuyết rơi và cây thông Noel. Nút Không chạy trốn khắp màn hình mỗi khi chuột hoặc ngón tay chạm tới nên không bấm được, chỉ bấm được nút Có. Bấm Có thì hiện màn hình chúc mừng với pháo giấy. Giống trò runaway no button hay gặp trên GitHub Pages.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0f4a35,#071f17);--card:light-dark(#fffaf3,#12291f);--ink:light-dark(#1c2a22,#f4f1ea);--soft:light-dark(#5d6b62,#a9bdb1);--red:#d62839;--gold:#f6c445;--no:light-dark(#e9ece9,#24382e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,light-dark(#17664a,#0d3326),var(--bg));color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden;display:grid;place-items:center;padding:16px;touch-action:manipulation}
+h1,h2{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.card{position:relative;z-index:1;background:var(--card);border-radius:28px;width:min(440px,100%);padding:26px 24px 26px;text-align:center;box-shadow:0 30px 60px rgba(0,0,0,.35);border-top:10px solid var(--red)}
+.card::before{content:"";position:absolute;inset:-10px 0 auto;height:10px;border-radius:28px 28px 0 0;background:repeating-linear-gradient(90deg,var(--red) 0 18px,#fff 18px 36px)}
+.art{width:min(200px,55%);margin:-110px auto 2px;display:block}
+.star{transform-origin:100px 22px;animation:tw 1.8s ease-in-out infinite}
+@keyframes tw{50%{transform:scale(1.15) rotate(8deg)}}
+.blink{animation:bl 1.2s steps(2) infinite}.blink:nth-of-type(2n){animation-delay:.6s}
+@keyframes bl{50%{opacity:.35}}
+.from{color:var(--soft);font-size:15px;margin:0 0 6px}
+h1{font-size:clamp(30px,8vw,42px);margin-bottom:12px}
+h1 b{color:var(--red)}
+.meta{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-weight:600;font-size:15px;margin:0 0 22px;padding:8px 16px;border-radius:999px;background:light-dark(#fdeced,#2a1a1c);color:light-dark(#a11d2b,#ffb3ba)}
+.row{display:flex;justify-content:center;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap}
+.btn{min-height:48px;padding:10px 26px;border-radius:999px;font-weight:600;font-size:17px;transition:transform .2s}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#yes{background:var(--red);color:#fff;box-shadow:0 5px 0 #8f1622}
+#yes:hover{transform:scale(1.05)}
+#no{background:var(--no);color:var(--ink);transition:left .25s cubic-bezier(.3,1.6,.5,1),top .25s cubic-bezier(.3,1.6,.5,1);z-index:5;white-space:nowrap;-webkit-user-select:none;user-select:none}
+.hint{color:var(--soft);font-size:13px;margin:16px 0 0;min-height:20px}
+.done{display:none}
+.card.ok .ask{display:none}.card.ok .done{display:block}
+.done h2{font-size:clamp(34px,9vw,48px);margin:4px 0 8px;color:var(--red)}
+.done p{margin:0 0 6px}
+.note{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:13px;color:rgba(255,255,255,.75);z-index:1}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:10}
+</style>
+<canvas id="snow"></canvas>
+<main class="card" id="card">
+  <svg class="art" viewBox="0 0 200 200" aria-hidden="true">
+    <ellipse cx="100" cy="190" rx="70" ry="7" fill="rgba(0,0,0,.2)"/>
+    <rect x="88" y="160" width="24" height="26" rx="3" fill="#7a4b2a"/>
+    <path d="M100 30 40 100h22l-30 36h26l-28 32h140l-28-32h26l-30-36h22z" fill="#1f8a5b" stroke="#146b45" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M62 100q38 18 76 0M58 136q42 20 84 0" fill="none" stroke="#f6c445" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>
+    <circle class="blink" cx="80" cy="88" r="6" fill="#d62839"/>
+    <circle class="blink" cx="118" cy="108" r="6" fill="#f6c445"/>
+    <circle class="blink" cx="70" cy="128" r="6" fill="#3fa7ff"/>
+    <circle class="blink" cx="128" cy="140" r="6" fill="#d62839"/>
+    <circle class="blink" cx="96" cy="150" r="6" fill="#f6c445"/>
+    <path class="star" d="M100 6l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#f6c445" stroke="#d9a21b" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="132" y="164" width="30" height="22" rx="3" fill="#d62839"/><rect x="144" y="164" width="6" height="22" fill="#f6c445"/>
+    <rect x="40" y="170" width="24" height="16" rx="3" fill="#3fa7ff"/><rect x="49" y="170" width="6" height="16" fill="#fff"/>
+  </svg>
+
+  <div class="ask">
+    <p class="from" id="from"></p>
+    <h1 id="q"></h1>
+    <p class="meta" id="meta"></p>
+    <div class="row">
+      <button class="btn" id="yes" type="button"></button>
+      <button class="btn" id="no" type="button"></button>
+    </div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+  </div>
+
+  <div class="done" aria-live="polite">
+    <h2 id="okTitle"></h2>
+    <p id="okText"></p>
+  </div>
+</main>
+<p class="note" id="note">Nội dung mẫu — sửa trong phần CONFIG ở đầu script</p>
+<canvas id="fx"></canvas>
+
+<script>
+{
+/* ================= CONFIG: SỬA NỘI DUNG Ở ĐÂY ================= */
+const CONFIG = {
+  from: "Gửi bạn, một lời mời mùa Noel…",
+  question: "Đêm Giáng sinh này đi chơi Noel với mình nha?",
+  meta: ["Tối 24/12 · 19:00", "Nhà thờ Đức Bà"],     // để [] nếu không cần
+  yes: "Đi chứ!",
+  noTexts: ["Không", "Chắc chưa?", "Ông già Noel buồn đó", "Nghĩ lại đi mà", "Bấm không được đâu", "Chọn Đi chứ đi!", "Hết đường rồi"],
+  hints: ["", "Ơ kìa?", "Nút đó sợ lạnh nên chạy hoài", "Có vẻ chỉ còn một lựa chọn", "Nút đỏ đang lớn dần đấy"],
+  okTitle: "Yayyy! Merry Christmas!",
+  okText: "Biết ngay mà. Hẹn gặp bạn đêm 24 nhé, nhớ mặc ấm!",
+  showNote: false  // đổi thành false để ẩn dòng "Nội dung mẫu" ở cuối trang
+};
+/* ============================================================== */
+
+const $ = id => document.getElementById(id);
+const card = $('card'), yes = $('yes'), no = $('no'), hint = $('hint');
+const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('from').textContent = CONFIG.from;
+$('q').textContent = CONFIG.question;
+const meta = $('meta');
+CONFIG.meta.forEach(t => { const s = document.createElement('span'); s.textContent = t; meta.append(s); });
+if (!CONFIG.meta.length) meta.hidden = true;
+yes.textContent = CONFIG.yes;
+no.textContent = CONFIG.noTexts[0];
+$('okTitle').textContent = CONFIG.okTitle;
+$('okText').textContent = CONFIG.okText;
+if (!CONFIG.showNote) $('note').remove();
+
+let tries = 0, ph = null, last = 0;
+
+function dodge(px, py) {
+  const now = performance.now();
+  if (now - last < 120) return;   // tránh nhảy 2 lần cho 1 cú chạm
+  last = now;
+  const r = no.getBoundingClientRect();
+  if (!ph) {
+    ph = document.createElement('span');
+    ph.style.cssText = `display:inline-block;width:${r.width}px;height:${r.height}px`;
+    no.after(ph);
+    no.style.position = 'fixed';
+    no.style.left = r.left + 'px';
+    no.style.top = r.top + 'px';
+    no.offsetWidth;
+  }
+  tries++;
+  no.textContent = CONFIG.noTexts[Math.min(tries, CONFIG.noTexts.length - 1)];
+  hint.textContent = CONFIG.hints[Math.min(tries, CONFIG.hints.length - 1)];
+  yes.style.transform = `scale(${Math.min(1 + tries * 0.07, 1.6)})`;
+
+  const w = no.offsetWidth, h = no.offsetHeight, pad = 12;
+  const W = innerWidth, H = innerHeight;
+  const cx = px ?? r.left + r.width / 2, cy = py ?? r.top + r.height / 2;
+  const yr = yes.getBoundingClientRect();
+  let x, y, n = 0;
+  do {
+    x = pad + Math.random() * (W - w - pad * 2);
+    y = pad + Math.random() * (H - h - pad * 2);
+    n++;
+  } while (n < 40 && (
+    Math.hypot(x + w / 2 - cx, y + h / 2 - cy) < Math.min(W, H) * 0.35 ||
+    (x < yr.right + 10 && x + w > yr.left - 10 && y < yr.bottom + 10 && y + h > yr.top - 10)
+  ));
+  no.style.left = x + 'px';
+  no.style.top = y + 'px';
+}
+
+// Điện thoại: ngón tay vừa chạm là nút nhảy đi trước khi kịp "bấm"
+no.addEventListener('touchstart', e => { e.preventDefault(); const t = e.touches[0]; dodge(t.clientX, t.clientY); }, { passive: false });
+// Máy tính: rê chuột vào / nhấn chuột
+no.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') dodge(e.clientX, e.clientY); });
+no.addEventListener('pointerdown', e => { e.preventDefault(); dodge(e.clientX, e.clientY); });
+no.addEventListener('click', e => { e.preventDefault(); dodge(); });
+no.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dodge(); } });
+
+if (matchMedia('(pointer:fine)').matches) {
+  addEventListener('pointermove', e => {
+    if (card.classList.contains('ok')) return;
+    const r = no.getBoundingClientRect();
+    const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+    if (d < Math.max(r.width, r.height) * 0.9) dodge(e.clientX, e.clientY);
+  });
+}
+addEventListener('resize', () => {
+  sizeSnow();
+  if (!ph) return;
+  const r = no.getBoundingClientRect();
+  if (r.right > innerWidth || r.bottom > innerHeight) { last = 0; dodge(); }
+});
+
+yes.addEventListener('click', () => {
+  card.classList.add('ok');
+  no.style.display = 'none';
+  if (ph) ph.remove();
+  if (!reduce) confetti();
+});
+
+/* tuyết rơi */
+const sc = $('snow'), sx = sc.getContext('2d');
+let flakes = [];
+function sizeSnow() {
+  const d = devicePixelRatio || 1;
+  sc.width = innerWidth * d; sc.height = innerHeight * d;
+  sx.setTransform(d, 0, 0, d, 0, 0);
+  const n = Math.round(innerWidth * innerHeight / 9000);
+  flakes = Array.from({ length: n }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 3, v: 0.4 + Math.random() * 1.2, o: Math.random() * 6 }));
+}
+sizeSnow();
+function snow() {
+  sx.clearRect(0, 0, innerWidth, innerHeight);
+  sx.fillStyle = 'rgba(255,255,255,.85)';
+  flakes.forEach(f => {
+    f.y += f.v; f.o += 0.01; f.x += Math.sin(f.o) * 0.4;
+    if (f.y > innerHeight + 5) { f.y = -5; f.x = Math.random() * innerWidth; }
+    sx.beginPath(); sx.arc(f.x, f.y, f.r, 0, 7); sx.fill();
+  });
+  if (!reduce) requestAnimationFrame(snow);
+}
+snow();
+
+/* pháo giấy khi bấm Có */
+function confetti() {
+  const cv = $('fx'), ctx = cv.getContext('2d');
+  const d = devicePixelRatio || 1;
+  cv.width = innerWidth * d; cv.height = innerHeight * d;
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  const colors = ['#f6c445', '#d62839', '#1f8a5b', '#ffffff', '#3fa7ff'];
+  const bits = Array.from({ length: 170 }, () => ({
+    x: innerWidth / 2, y: innerHeight * 0.45,
+    vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 14 - 4,
+    s: 6 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3,
+    c: colors[Math.floor(Math.random() * colors.length)]
+  }));
+  let t = 0;
+  (function frame() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    bits.forEach(b => {
+      b.vy += 0.35; b.vx *= 0.99; b.x += b.vx; b.y += b.vy; b.r += b.vr;
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r);
+      ctx.fillStyle = b.c; ctx.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2);
+      ctx.restore();
+    });
+    if (++t < 220) requestAnimationFrame(frame);
+    else ctx.clearRect(0, 0, innerWidth, innerHeight);
+  })();
+}
+}
+</script>
+</body>
+</html>
