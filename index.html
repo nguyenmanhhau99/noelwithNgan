@@ -192,12 +192,26 @@ function notify() {
   if (sent || !CONFIG.notifyTopic) return;
   sent = true;
   const extra = tries ? ` (sau ${tries} lần cố bấm "Không")` : '';
-  const q = new URLSearchParams({ title: CONFIG.notifyTitle, tags: 'christmas_tree,tada', priority: '5' });
-  fetch(`https://ntfy.sh/${encodeURIComponent(CONFIG.notifyTopic)}?${q}`, {
-    method: 'POST',
-    body: CONFIG.notifyMessage + extra,
-    keepalive: true
-  }).catch(() => {});
+  const q = new URLSearchParams({
+    message: CONFIG.notifyMessage + extra,
+    title: CONFIG.notifyTitle,
+    tags: 'christmas_tree,tada',
+    priority: '5'
+  });
+  const url = `https://ntfy.sh/${encodeURIComponent(CONFIG.notifyTopic)}/publish?${q}`;
+  // mở link có ?debug=1 để xem trạng thái gửi ngay trên trang
+  const debug = /[?&]debug/.test(location.search);
+  const show = t => { if (debug) $('okText').textContent = t; };
+  show('Đang gửi thông báo…');
+  const viaImage = () => {
+    const img = new Image();
+    img.onload = img.onerror = () => show('Đã gửi (cách 2). Kiểm tra app ntfy.');
+    img.src = url + '&_=' + Date.now();
+  };
+  // GET "no-cors" không cần trình duyệt kiểm tra CORS
+  fetch(url, { mode: 'no-cors', cache: 'no-store', keepalive: true })
+    .then(() => show('Đã gửi (cách 1). Kiểm tra app ntfy.'))
+    .catch(e => { show('Cách 1 lỗi: ' + e.message + ' — thử cách 2…'); viaImage(); });
 }
 
 /* tuyết rơi */
