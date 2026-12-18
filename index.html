@@ -39,6 +39,14 @@ h1 b{color:var(--red)}
 #yes{background:var(--red);color:#fff;box-shadow:0 5px 0 #8f1622}
 #yes:hover{transform:scale(1.05)}
 #no{background:var(--no);color:var(--ink);transition:left .25s cubic-bezier(.3,1.6,.5,1),top .25s cubic-bezier(.3,1.6,.5,1);z-index:5;white-space:nowrap;-webkit-user-select:none;user-select:none}
+#no.hold{position:relative;overflow:hidden;isolation:isolate;-webkit-touch-callout:none;touch-action:none}
+#no.hold::before{content:"";position:absolute;inset:0;width:calc(var(--p,0) * 100%);background:light-dark(#f4b9c0,#6a2a33);z-index:-1}
+#no.shake{animation:sh .12s linear infinite}
+@keyframes sh{25%{transform:translateX(-2px) rotate(-1deg)}75%{transform:translateX(2px) rotate(1deg)}}
+#no.flip{animation:fl .5s ease}
+@keyframes fl{50%{transform:rotateY(90deg)}}
+#no.turned{background:var(--red);color:#fff;box-shadow:0 5px 0 #8f1622}
+#no.turned::before{display:none}
 .hint{color:var(--soft);font-size:13px;margin:16px 0 0;min-height:20px}
 .done{display:none}
 .card.ok .ask{display:none}.card.ok .done{display:block}
@@ -95,6 +103,15 @@ const CONFIG = {
   hints: ["", "Ơ kìa?", "Nút đó sợ lạnh nên chạy hoài", "Có vẻ chỉ còn một lựa chọn", "Nút đỏ đang lớn dần đấy"],
   okTitle: "Yayyy! Merry Christmas!",
   okText: "Biết ngay mà. Hẹn gặp emmmm nhé!",
+  // Kiểu nút "Không":
+  //   "chay" = nút chạy trốn khắp màn hình
+  //   "giu"  = phải nhấn giữ, giữ đủ vài giây thì nút hoá thành "Đi chứ!"
+  // Đổi nhanh bằng link, không cần sửa code: thêm ?kieu=giu hoặc ?kieu=chay vào cuối link
+  mode: "chay",
+  holdSeconds: 3,
+  holdTexts: ["Không", "Giữ chặt nhé…", "Sắp được rồi…", "Ơ ơ ơ…"],
+  holdHints: ["Nhấn giữ để chọn Không", "Phải giữ đủ 3 giây cơ", "Buông tay là phải làm lại đó", "Lần này chắc được…"],
+  holdDone: "Giữ lâu quá nên nó thành Đi chứ! luôn rồi",
   showNote: false, // đổi thành false để ẩn dòng "Nội dung mẫu" ở cuối trang
   // Ghi kết quả vào Google Form (xem ở tab "Câu trả lời" của form). Để formId "" nếu không cần.
   formId: "1FAIpQLSeMbAsQhNoXEEHXdXwc3f-wbu55LVB28uCdvco97YOHlI-LJw",
@@ -118,6 +135,8 @@ $('okText').textContent = CONFIG.okText;
 if (!CONFIG.showNote) $('note').remove();
 
 let tries = 0, ph = null, last = 0;
+const kieu = (new URLSearchParams(location.search).get('kieu') || location.hash.slice(1) || CONFIG.mode).toLowerCase();
+const HOLD = kieu === 'giu';
 
 function dodge(px, py) {
   const now = performance.now();
@@ -155,6 +174,7 @@ function dodge(px, py) {
   no.style.top = y + 'px';
 }
 
+if (!HOLD) {
 // Điện thoại: ngón tay vừa chạm là nút nhảy đi trước khi kịp "bấm"
 no.addEventListener('touchstart', e => { e.preventDefault(); const t = e.touches[0]; dodge(t.clientX, t.clientY); }, { passive: false });
 // Máy tính: rê chuột vào / nhấn chuột
@@ -171,6 +191,64 @@ if (matchMedia('(pointer:fine)').matches) {
     if (d < Math.max(r.width, r.height) * 0.9) dodge(e.clientX, e.clientY);
   });
 }
+} else holdSetup();
+
+/* kiểu "giu": nhấn giữ đủ lâu thì nút Không hoá thành Đi chứ */
+function holdSetup() {
+  let p = 0, holding = false, turned = false, armed = false, raf = 0, lastT = 0;
+  const H = CONFIG.holdTexts, G = CONFIG.holdHints;
+  no.classList.add('hold');
+  hint.textContent = G[0];
+  const frame = t => {
+    const dt = lastT ? (t - lastT) / 1000 : 0;
+    lastT = t;
+    p = holding ? Math.min(1, p + dt / CONFIG.holdSeconds) : Math.max(0, p - dt * 1.5);
+    no.style.setProperty('--p', p);
+    if (holding) no.textContent = H[Math.min(H.length - 1, 1 + Math.floor(p * (H.length - 1)))];
+    if (p >= 1) return turn();
+    if (holding || p > 0) raf = requestAnimationFrame(frame);
+    else { raf = 0; lastT = 0; }
+  };
+  const loop = () => { if (!raf) { lastT = 0; raf = requestAnimationFrame(frame); } };
+  const start = () => {
+    if (turned || holding) return;
+    holding = true;
+    no.classList.add('shake');
+    loop();
+  };
+  const stop = () => {
+    if (!holding || turned) return;
+    holding = false;
+    tries++;
+    no.classList.remove('shake');
+    no.textContent = H[0];
+    hint.textContent = G[Math.min(tries, G.length - 1)];
+    loop();
+  };
+  const turn = () => {
+    turned = true; holding = false; raf = 0;
+    tries++;
+    no.classList.remove('shake');
+    no.style.setProperty('--p', 0);
+    no.classList.add('flip');
+    setTimeout(() => { no.textContent = CONFIG.yes; no.classList.add('turned'); }, 250);
+    hint.textContent = CONFIG.holdDone;
+  };
+  // lần buông tay ngay sau khi nút đổi không tính là chọn: phải chạm thêm một lần
+  no.addEventListener('pointerdown', e => { if (!turned) { e.preventDefault(); start(); } else armed = true; });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) no.addEventListener(ev, stop);
+  // chặn menu nhấn giữ của điện thoại; khi đã hoá thành Đi chứ thì để chạm bình thường
+  no.addEventListener('touchstart', e => { if (!turned) e.preventDefault(); }, { passive: false });
+  no.addEventListener('contextmenu', e => e.preventDefault());
+  no.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (!turned) { e.preventDefault(); if (!e.repeat) start(); }
+    else if (!e.repeat) armed = true;
+  });
+  no.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') stop(); });
+  no.addEventListener('click', e => { e.preventDefault(); if (turned && armed) accept(); });
+}
+
 addEventListener('resize', () => {
   sizeSnow();
   if (!ph) return;
@@ -178,13 +256,14 @@ addEventListener('resize', () => {
   if (r.right > innerWidth || r.bottom > innerHeight) { last = 0; dodge(); }
 });
 
-yes.addEventListener('click', () => {
+yes.addEventListener('click', accept);
+function accept() {
   card.classList.add('ok');
   no.style.display = 'none';
   if (ph) ph.remove();
   if (!reduce) confetti();
   notify();
-});
+}
 
 /* ghi kết quả vào Google Form của người mời */
 let sent = false;
@@ -193,7 +272,9 @@ function notify() {
   sent = true;
   const now = new Date();
   const time = now.toLocaleString('vi-VN', { hour12: false });
-  const extra = tries ? ` sau ${tries} lần cố bấm "Không"` : ' ngay lần đầu';
+  const extra = !tries ? ' ngay lần đầu'
+    : HOLD ? ` sau ${tries} lần cố giữ nút "Không" (kiểu nhấn giữ)`
+    : ` sau ${tries} lần cố bấm "Không"`;
   const answer = `${CONFIG.formMessage}${extra} (lúc ${time})`;
   const base = `https://docs.google.com/forms/d/e/${CONFIG.formId}/formResponse`;
   const body = new URLSearchParams({ [CONFIG.formEntry]: answer });
