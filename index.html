@@ -192,15 +192,11 @@ function notify() {
   if (sent || !CONFIG.notifyTopic) return;
   sent = true;
   const extra = tries ? ` (sau ${tries} lần cố bấm "Không")` : '';
-  fetch('https://ntfy.sh/', {
+  const q = new URLSearchParams({ title: CONFIG.notifyTitle, tags: 'christmas_tree,tada', priority: '5' });
+  fetch(`https://ntfy.sh/${encodeURIComponent(CONFIG.notifyTopic)}?${q}`, {
     method: 'POST',
-    body: JSON.stringify({
-      topic: CONFIG.notifyTopic,
-      title: CONFIG.notifyTitle,
-      message: CONFIG.notifyMessage + extra,
-      tags: ['christmas_tree', 'tada'],
-      priority: 5
-    })
+    body: CONFIG.notifyMessage + extra,
+    keepalive: true
   }).catch(() => {});
 }
 
