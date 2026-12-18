@@ -96,10 +96,10 @@ const CONFIG = {
   okTitle: "Yayyy! Merry Christmas!",
   okText: "Biết ngay mà. Hẹn gặp emmmm nhé, nhớ mặc ấm!",
   showNote: false, // đổi thành false để ẩn dòng "Nội dung mẫu" ở cuối trang
-  // Kênh nhận thông báo qua app ntfy (đăng ký đúng tên này trong app). Để "" nếu không cần.
-  notifyTopic: "noel-hau-0a0507a4",
-  notifyTitle: "Ngân đồng ý rồi!",
-  notifyMessage: "Ngân vừa bấm \"Đi chứ!\" trên thư mời Noel"
+  // Ghi kết quả vào Google Form (xem ở tab "Câu trả lời" của form). Để formId "" nếu không cần.
+  formId: "1FAIpQLSeMbAsQhNoXEEHXdXwc3f-wbu55LVB28uCdvco97YOHlI-LJw",
+  formEntry: "entry.2021258740",
+  formMessage: "Ngân đã bấm Đi chứ!"
 };
 /* ============================================================== */
 
@@ -186,31 +186,28 @@ yes.addEventListener('click', () => {
   notify();
 });
 
-/* gửi thông báo về điện thoại người mời (qua ntfy.sh) */
+/* ghi kết quả vào Google Form của người mời */
 let sent = false;
 function notify() {
-  if (sent || !CONFIG.notifyTopic) return;
+  if (sent || !CONFIG.formId) return;
   sent = true;
-  const extra = tries ? ` (sau ${tries} lần cố bấm "Không")` : '';
-  const q = new URLSearchParams({
-    message: CONFIG.notifyMessage + extra,
-    title: CONFIG.notifyTitle,
-    tags: 'christmas_tree,tada',
-    priority: '5'
-  });
-  const url = `https://ntfy.sh/${encodeURIComponent(CONFIG.notifyTopic)}/publish?${q}`;
+  const now = new Date();
+  const time = now.toLocaleString('vi-VN', { hour12: false });
+  const extra = tries ? ` sau ${tries} lần cố bấm "Không"` : ' ngay lần đầu';
+  const answer = `${CONFIG.formMessage}${extra} (lúc ${time})`;
+  const base = `https://docs.google.com/forms/d/e/${CONFIG.formId}/formResponse`;
+  const body = new URLSearchParams({ [CONFIG.formEntry]: answer });
   // mở link có ?debug=1 để xem trạng thái gửi ngay trên trang
   const debug = /[?&]debug/.test(location.search);
   const show = t => { if (debug) $('okText').textContent = t; };
-  show('Đang gửi thông báo…');
+  show('Đang gửi…');
   const viaImage = () => {
     const img = new Image();
-    img.onload = img.onerror = () => show('Đã gửi (cách 2). Kiểm tra app ntfy.');
-    img.src = url + '&_=' + Date.now();
+    img.onload = img.onerror = () => show('Đã gửi (cách 2). Xem tab Câu trả lời trong Google Form.');
+    img.src = `${base}?${body}&submit=Submit&_=${Date.now()}`;
   };
-  // GET "no-cors" không cần trình duyệt kiểm tra CORS
-  fetch(url, { mode: 'no-cors', cache: 'no-store', keepalive: true })
-    .then(() => show('Đã gửi (cách 1). Kiểm tra app ntfy.'))
+  fetch(base, { method: 'POST', mode: 'no-cors', body, keepalive: true })
+    .then(() => show('Đã gửi (cách 1). Xem tab Câu trả lời trong Google Form.'))
     .catch(e => { show('Cách 1 lỗi: ' + e.message + ' — thử cách 2…'); viaImage(); });
 }
 
